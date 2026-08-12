@@ -13,6 +13,7 @@ import axios from "axios";
 function PostIndex() {
   //define state
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   //useEffect hook
   useEffect(() => {
@@ -22,22 +23,35 @@ function PostIndex() {
 
   //function "fetchData"
   const fectData = async () => {
-    //fetching
-    const response = await axios.get("http://localhost:3000/api/posts");
-    //get response data
-    const data = await response.data.data;
+    setLoading(true);
+    try {
+      //fetching
+      const response = await axios.get("http://localhost:3000/api/posts");
+      //get response data
+      const data = await response.data.data;
 
-    //assign response data to state "posts"
-    setPosts(data);
+      //assign response data to state "posts"
+      setPosts(data);
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   //function "deletePost"
   const deletePost = async (id) => {
-    //sending
-    await axios.delete(`http://localhost:3000/api/posts/delete/${id}`);
-
-    //panggil function "fetchData"
-    fectData();
+    if (window.confirm("Apakah Anda yakin ingin menghapus post ini?")) {
+      try {
+        //sending
+        await axios.delete(`http://localhost:3000/api/posts/${id}`);
+        //panggil function "fetchData"
+        fectData();
+      } catch (error) {
+        console.error("Error deleting post:", error);
+        alert("Gagal menghapus post!");
+      }
+    }
   };
 
   return (
@@ -64,31 +78,45 @@ function PostIndex() {
                   </tr>
                 </thead>
                 <tbody>
-                  {posts.map((post, index) => (
-                    <tr key={post.id}>
-                      <td>{index + 1}</td>
-                      <td>{post.title}</td>
-                      <td>{post.content}</td>
-                      <td className="text-center">
-                        <Button
-                          as={Link}
-                          to={`/posts/edit/${post.id}`}
-                          variant="primary"
-                          size="sm"
-                          className="me-2"
-                        >
-                          EDIT
-                        </Button>
-                        <Button
-                          onClick={() => deletePost(post.id)}
-                          variant="danger"
-                          size="sm"
-                        >
-                          DELETE
-                        </Button>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="4" className="text-center">
+                        Loading data...
                       </td>
                     </tr>
-                  ))}
+                  ) : posts.length > 0 ? (
+                    posts.map((post, index) => (
+                      <tr key={post.id}>
+                        <td>{index + 1}</td>
+                        <td>{post.title}</td>
+                        <td>{post.content}</td>
+                        <td className="text-center">
+                          <Button
+                            as={Link}
+                            to={`/posts/edit/${post.id}`}
+                            variant="primary"
+                            size="sm"
+                            className="me-2"
+                          >
+                            EDIT
+                          </Button>
+                          <Button
+                            onClick={() => deletePost(post.id)}
+                            variant="danger"
+                            size="sm"
+                          >
+                            DELETE
+                          </Button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="4" className="text-center">
+                        Tidak ada data post.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </Table>
             </Card.Body>

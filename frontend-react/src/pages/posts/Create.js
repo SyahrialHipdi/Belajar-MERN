@@ -35,7 +35,7 @@ function CreatePost() {
 
     //send data to server
     await axios
-      .post("http://localhost:3000/api/posts/store", {
+      .post("http://localhost:3000/api/posts", {
         title: title,
         content: content,
       })

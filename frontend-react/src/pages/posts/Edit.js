@@ -22,6 +22,7 @@ function EditPost() {
   //state
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [loading, setLoading] = useState(true);
 
   //state validation
   const [validation, setValidation] = useState({});
@@ -40,14 +41,21 @@ function EditPost() {
 
   //function "getPostById"
   const getPostById = async () => {
-    //get data from server
-    const response = await axios.get(`http://localhost:3000/api/posts/${id}`);
-    //get response data
-    const data = await response.data.data;
+    setLoading(true);
+    try {
+      //get data from server
+      const response = await axios.get(`http://localhost:3000/api/posts/${id}`);
+      //get response data
+      const data = await response.data.data;
 
-    //assign data to state
-    setTitle(data.title);
-    setContent(data.content);
+      //assign data to state
+      setTitle(data.title);
+      setContent(data.content);
+    } catch (error) {
+      console.error("Error fetching post data:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   //function "updatePost"
@@ -56,7 +64,7 @@ function EditPost() {
 
     //send data to server
     await axios
-      .patch(`http://localhost:3000/api/posts/update/${id}`, {
+      .put(`http://localhost:3000/api/posts/${id}`, {
         title: title,
         content: content,
       })
@@ -76,42 +84,48 @@ function EditPost() {
         <Col md="{12}">
           <Card className="border-0 rounded shadow-sm">
             <Card.Body>
-              {validation.errors && (
-                <Alert variant="danger">
-                  <ul class="mt-0 mb-0">
-                    {validation.errors.map((error, index) => (
-                      <li key={index}>{`${error.param} : ${error.msg}`}</li>
-                    ))}
-                  </ul>
-                </Alert>
+              {loading ? (
+                <div className="text-center">Loading data...</div>
+              ) : (
+                <>
+                  {validation.errors && (
+                    <Alert variant="danger">
+                      <ul class="mt-0 mb-0">
+                        {validation.errors.map((error, index) => (
+                          <li key={index}>{`${error.param} : ${error.msg}`}</li>
+                        ))}
+                      </ul>
+                    </Alert>
+                  )}
+
+                  <Form onSubmit={updatePost}>
+                    <Form.Group className="mb-3" controlId="formBasicEmail">
+                      <Form.Label>TITLE</Form.Label>
+                      <Form.Control
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Masukkan Title"
+                      />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3" controlId="formBasicPassword">
+                      <Form.Label>CONTENT</Form.Label>
+                      <Form.Control
+                        as="textarea"
+                        rows={3}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        placeholder="Masukkan Content"
+                      />
+                    </Form.Group>
+
+                    <Button variant="primary" type="submit">
+                      UPDATE
+                    </Button>
+                  </Form>
+                </>
               )}
-
-              <Form onSubmit={updatePost}>
-                <Form.Group className="mb-3" controlId="formBasicEmail">
-                  <Form.Label>TITLE</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Masukkan Title"
-                  />
-                </Form.Group>
-
-                <Form.Group className="mb-3" controlId="formBasicPassword">
-                  <Form.Label>CONTENT</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    placeholder="Masukkan Content"
-                  />
-                </Form.Group>
-
-                <Button variant="primary" type="submit">
-                  UPDATE
-                </Button>
-              </Form>
             </Card.Body>
           </Card>
         </Col>
